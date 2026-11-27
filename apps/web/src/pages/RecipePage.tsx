@@ -7,6 +7,7 @@ import {
   Leaf,
   MoreVertical,
   Pencil,
+  ShoppingCart,
   Star,
   Trash2,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ import {
 } from '@mes-recettes/shared';
 import { errorMessage } from '../api/client';
 import { useDeleteRecipe, usePatchRecipe, useRecipe } from '../api/recipes';
+import { useAddToShoppingList } from '../api/shoppingList';
 import { BackLink } from '../components/BackLink';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CookedPanel } from '../components/CookedPanel';
@@ -39,6 +41,38 @@ import {
 import { useLocalChecklist } from '../hooks/useLocalChecklist';
 import { useWakeLock, wakeLockSupported } from '../hooks/useWakeLock';
 import { DIFFICULTY_LABELS, formatMinutes, STATUS_LABELS } from '../lib/format';
+
+/** Ajoute la recette à la liste de courses pour le nombre de portions affiché. */
+function AddToShoppingList({ recipeId, servings }: { recipeId: number; servings: number }) {
+  const add = useAddToShoppingList();
+  const [added, setAdded] = useState<number | null>(null);
+
+  return (
+    <div className="mt-4 flex flex-col gap-1">
+      <button
+        type="button"
+        className={`${secondaryButtonClass} self-start`}
+        disabled={add.isPending}
+        onClick={() => add.mutate({ recipeId, servings }, { onSuccess: () => setAdded(servings) })}
+      >
+        <ShoppingCart size={18} aria-hidden />
+        Ajouter aux courses ({servings} {servings > 1 ? 'portions' : 'portion'})
+      </button>
+      <p aria-live="polite" className="text-sm text-zinc-600 dark:text-zinc-300">
+        {add.isError ? (
+          <span className="text-red-600">{errorMessage(add.error)}</span>
+        ) : added !== null ? (
+          <>
+            Ajoutée à la liste ({added} {added > 1 ? 'portions' : 'portion'}).{' '}
+            <Link to="/shopping-list" className="text-accent underline">
+              Voir la liste
+            </Link>
+          </>
+        ) : null}
+      </p>
+    </div>
+  );
+}
 
 export function RecipePage() {
   const id = Number(useParams().id);
@@ -142,6 +176,7 @@ function RecipeView({ recipe }: { recipe: RecipeDetail }) {
               />
             </details>
           )}
+          <AddToShoppingList recipeId={recipe.id} servings={servings} />
         </section>
       )}
 

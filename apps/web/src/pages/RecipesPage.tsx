@@ -1,8 +1,10 @@
-import { Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Plus, Search, ShoppingCart, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { currentSeason, SEASON_LABELS } from '@mes-recettes/shared';
+import { errorMessage } from '../api/client';
 import { useRecipes } from '../api/recipes';
+import { useAddToShoppingList } from '../api/shoppingList';
 import { useTags } from '../api/tags';
 import { Chip } from '../components/Chip';
 import { CookTimeline } from '../components/CookTimeline';
@@ -11,6 +13,7 @@ import { Onboarding } from '../components/Onboarding';
 import { LoadError, Loading } from '../components/QueryStatus';
 import { RecipeCard } from '../components/RecipeCard';
 import { SEASON_ICONS } from '../components/SeasonPicker';
+import { primaryButtonClass, secondaryButtonClass } from '../components/ui';
 import { useDebounce } from '../hooks/useDebounce';
 import { useScrollRestoration } from '../hooks/useScrollRestoration';
 import {
@@ -22,12 +25,59 @@ import {
   type Filters,
 } from '../lib/filters';
 
+function toggleInSet(set: Set<number>, id: number): Set<number> {
+  const next = new Set(set);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+}
+
+/** Barre d'action du mode sélection, au-dessus de la navigation. */
+function SelectionBar({ ids, onDone }: { ids: number[]; onDone: () => void }) {
+  const add = useAddToShoppingList();
+  const navigate = useNavigate();
+  const count = ids.length;
+
+  return (
+    <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-zinc-200 bg-white px-4 py-3 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2">
+        <p className="flex-1 font-medium" aria-live="polite">
+          {count === 0
+            ? 'Touchez les recettes à ajouter'
+            : `${count} recette${count > 1 ? 's' : ''} sélectionnée${count > 1 ? 's' : ''}`}
+        </p>
+        <button type="button" className={secondaryButtonClass} onClick={onDone}>
+          Annuler
+        </button>
+        <button
+          type="button"
+          className={primaryButtonClass}
+          disabled={count === 0 || add.isPending}
+          onClick={() =>
+            add.mutate({ recipeIds: ids }, { onSuccess: () => navigate('/shopping-list') })
+          }
+        >
+          <ShoppingCart size={18} aria-hidden />
+          Ajouter aux courses
+        </button>
+        {add.isError && (
+          <p role="alert" className="w-full text-sm text-red-600">
+            {errorMessage(add.error)}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function RecipesPage() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const [search, setSearch] = useState(filters.q);
   const debouncedSearch = useDebounce(search, 200);
   const [sheetOpen, setSheetOpen] = useState(false);
+  /** `null` hors mode sélection ; un appui long sur une carte l'active. */
+  const [selected, setSelected] = useState<Set<number> | null>(null);
 
   // L'URL est la source de vérité : historique, retour arrière et partage cohérents.
   const setFilters = (next: Filters) => setParams(filtersToParams(next), { replace: true });
@@ -171,20 +221,35 @@ export function RecipesPage() {
           >
             {recipes.data.items.map((recipe) => (
               <li key={recipe.id} className="flex">
-                <RecipeCard recipe={recipe} />
+                <RecipeCard
+                  recipe={recipe}
+                  onLongPress={() => setSelected(new Set([recipe.id]))}
+                  selection={
+                    selected
+                      ? {
+                          selected: selected.has(recipe.id),
+                          onToggle: () => setSelected(toggleInSet(selected, recipe.id)),
+                        }
+                      : undefined
+                  }
+                />
               </li>
             ))}
           </ul>
         </>
       )}
 
-      <Link
-        to="/recipes/new"
-        aria-label="Nouvelle recette"
-        className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] inline-flex size-14 items-center justify-center rounded-full bg-accent text-white shadow-lg"
-      >
-        <Plus size={26} />
-      </Link>
+      {selected ? (
+        <SelectionBar ids={[...selected]} onDone={() => setSelected(null)} />
+      ) : (
+        <Link
+          to="/recipes/new"
+          aria-label="Nouvelle recette"
+          className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] inline-flex size-14 items-center justify-center rounded-full bg-accent text-white shadow-lg"
+        >
+          <Plus size={26} />
+        </Link>
+      )}
 
       <FilterSheet
         open={sheetOpen}

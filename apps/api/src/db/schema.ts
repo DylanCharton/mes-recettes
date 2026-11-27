@@ -217,3 +217,54 @@ export const recipeSeasons = sqliteTable(
     ),
   ],
 );
+
+/**
+ * Liste de courses courante, une par compte (spec § 12.1, F9). Les lignes sont calculées à
+ * partir des recettes ajoutées ; seuls les articles libres et l'état coché sont stockés.
+ * `user_id` sur les trois tables : ajouté par rapport à la spec V1, écrite avant les comptes.
+ */
+export const shoppingListRecipes = sqliteTable(
+  'shopping_list_recipe',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    recipeId: integer()
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    servings: integer().notNull(),
+    createdAt: text().notNull(),
+  },
+  (t) => [
+    index('shopping_list_recipe_user_id_idx').on(t.userId),
+    index('shopping_list_recipe_recipe_id_idx').on(t.recipeId),
+  ],
+);
+
+export const shoppingListItems = sqliteTable(
+  'shopping_list_item',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    label: text().notNull(),
+    checked: integer({ mode: 'boolean' }).notNull().default(false),
+    createdAt: text().notNull(),
+  },
+  (t) => [index('shopping_list_item_user_id_idx').on(t.userId)],
+);
+
+/** État coché des lignes calculées : une ligne cochée = une ligne présente ici. */
+export const shoppingListChecks = sqliteTable(
+  'shopping_list_check',
+  {
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    itemKey: text().notNull(),
+    checkedAt: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.itemKey] })],
+);

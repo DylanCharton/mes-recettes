@@ -12,3 +12,5 @@ export * from './schemas/import';
 export * from './seasons';
 export * from './schemas/tag';
 export * from './url';
+export * from './schemas/shoppingList';
+export * from './shoppingList';

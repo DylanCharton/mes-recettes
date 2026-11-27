@@ -19,6 +19,7 @@ import { invitationRoutes } from './routes/invitations';
 import { importRoutes } from './routes/imports';
 import { ingredientRoutes } from './routes/ingredients';
 import { recipeRoutes } from './routes/recipes';
+import { shoppingListRoutes } from './routes/shoppingList';
 import { systemRoutes } from './routes/system';
 import { tagRoutes } from './routes/tags';
 
@@ -134,7 +135,8 @@ export function createApp(deps: AppDeps) {
     .route('/api/images', imageRoutes(deps))
     .route('/api/imports', importRoutes(deps))
     .route('/api/tags', tagRoutes(deps))
-    .route('/api/ingredients', ingredientRoutes(deps));
+    .route('/api/ingredients', ingredientRoutes(deps))
+    .route('/api/shopping-list', shoppingListRoutes(deps));
 
   // En production, le même processus sert le front (une seule origine, pas de CORS).
   if (deps.webDist) {

@@ -132,10 +132,10 @@ Légende : 🧪 = étape qui ajoute des tests automatisés.
 
 | # | Étape | Fait quand |
 |---|-------|------------|
-| 5.1 | `shared/shoppingList.ts` : `buildShoppingList` (mise à l'échelle, clés de fusion, groupes, placard, facultatifs, coches) 🧪 | CA-F9 (logique) vert |
-| 5.2 | Migration : `shopping_list_recipe`, `shopping_list_item`, `shopping_list_check` ; `shoppingService` + routes § 14.6 🧪 | Endpoints testés |
-| 5.3 | Front : bouton « + Courses » sur la fiche (choix des portions), sélection multiple dans la bibliothèque (appui long → mode sélection → « Ajouter aux courses ») | Ajout depuis les deux points d'entrée |
-| 5.4 | Front `/shopping-list` : groupes par ingrédient, coche optimiste, articles libres, section placard repliée, recettes de la liste (modifier portions / retirer), « Retirer les cochés », « Vider » ; entrée « Courses » dans la barre basse ; cache `NetworkFirst` | CA-F9 validé en magasin 🙂 |
+| 5.1 | `shared/shoppingList.ts` : `buildShoppingList` (mise à l'échelle, clés de fusion, groupes, placard, facultatifs, coches) 🧪 | CA-F9 (logique) vert ✅ |
+| 5.2 | Migration : `shopping_list_recipe`, `shopping_list_item`, `shopping_list_check` ; `shoppingService` + routes § 14.6 🧪 | Endpoints testés, isolation par compte ✅ |
+| 5.3 | Front : bouton « + Courses » sur la fiche (choix des portions), sélection multiple dans la bibliothèque (appui long → mode sélection → « Ajouter aux courses ») | Ajout depuis les deux points d'entrée ✅ |
+| 5.4 | Front `/shopping-list` : groupes par ingrédient, coche optimiste, articles libres, section placard repliée, recettes de la liste (modifier portions / retirer), « Retirer les cochés », « Vider » ; entrée « Courses » dans la barre basse ; cache `NetworkFirst` | Code fait ✅ — CA-F9 à valider en magasin 🙂 |
 | 5.5 | `GET /api/export` (JSON complet) et `GET /api/backup` (copie SQLite à chaud) ; boutons dans `/settings` 🧪 (export) | CA-F14 validé |
 
 ---

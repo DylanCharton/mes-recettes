@@ -72,6 +72,18 @@ export default defineConfig({
               cacheableResponse: { statuses: [200] },
             },
           },
+          {
+            // Liste de courses : lisible en magasin sans réseau (cocher exige le réseau).
+            urlPattern: ({ url, request }) =>
+              request.method === 'GET' && url.pathname === '/api/shopping-list',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'shopping-list',
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 1 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
         ],
       },
     }),

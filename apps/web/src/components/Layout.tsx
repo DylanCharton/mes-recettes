@@ -1,8 +1,9 @@
-import { BookOpen, Download, Settings, type LucideIcon } from 'lucide-react';
+import { BookOpen, Download, Settings, ShoppingCart, type LucideIcon } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 
 const NAV_ITEMS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/recipes', label: 'Recettes', icon: BookOpen },
+  { to: '/shopping-list', label: 'Courses', icon: ShoppingCart },
   { to: '/import', label: 'Importer', icon: Download },
   { to: '/settings', label: 'Réglages', icon: Settings },
 ];

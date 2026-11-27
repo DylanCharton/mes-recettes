@@ -20,10 +20,10 @@ export function useLogin() {
 }
 
 /**
- * Caches du service worker remplis par le compte connecté (fiches et images, voir
+ * Caches du service worker remplis par le compte connecté (fiches, images, courses, voir
  * vite.config.ts) : vidés à la déconnexion pour ne rien laisser au compte suivant.
  */
-const ACCOUNT_CACHES = ['recipes', 'images'];
+const ACCOUNT_CACHES = ['recipes', 'images', 'shopping-list'];
 
 export function useLogout() {
   const queryClient = useQueryClient();

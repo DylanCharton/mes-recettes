@@ -11,6 +11,7 @@ import { RecipePage } from './pages/RecipePage';
 import { RecipesPage } from './pages/RecipesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SharePage } from './pages/SharePage';
+import { ShoppingListPage } from './pages/ShoppingListPage';
 import { TagsPage } from './pages/TagsPage';
 import { TutorialPage } from './pages/TutorialPage';
 
@@ -25,6 +26,7 @@ export function App() {
         <Route path="recipes/new" element={<RecipeNewPage />} />
         <Route path="recipes/:id" element={<RecipePage />} />
         <Route path="recipes/:id/edit" element={<RecipeEditPage />} />
+        <Route path="shopping-list" element={<ShoppingListPage />} />
         <Route path="import" element={<ImportPage />} />
         <Route path="share" element={<SharePage />} />
         <Route path="settings" element={<SettingsPage />} />

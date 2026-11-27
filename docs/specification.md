@@ -546,6 +546,8 @@ Articles ajoutés manuellement.
 
 Une ligne cochée = une ligne présente dans cette table. « Vider la liste » supprime le contenu des trois tables.
 
+> **27/11/2026 — comptes multiples** : les trois tables de la liste de courses portent un `user_id` (FK → user, cascade), une liste courante par compte. La clé primaire de `shopping_list_check` devient (`user_id`, `item_key`). Migration `0004_shopping_list`.
+
 #### `meal_plan_entry` — V1.5
 
 | Colonne | Type | Remarques |
@@ -945,7 +947,7 @@ Entrée : lignes des recettes de la liste (avec facteur `servings_liste / servin
 2. Clé de fusion :
    - `ingredient_id` connu et `quantity` non nulle → `i:<ingredient_id>|<unit>` ;
    - `ingredient_id` connu, `quantity` nulle → `i:<ingredient_id>|-` (une seule ligne « Sel » même si 3 recettes en demandent) ;
-   - sinon → `t:<texte normalisé>`.
+   - sinon → `t:<nom normalisé>|<unité ou ->` (même suffixe d'unité que pour `i:`, pour que « 2 c. à soupe d'épices » et « épices » restent distinctes).
 3. Addition des quantités par clé. Aucune conversion entre unités (g et pièces restent séparés).
 4. Regroupement par ingrédient pour l'affichage (« Carotte : 500 g · 2 pièces »), tri alphabétique.
 5. Lignes `is_pantry` → groupe « À vérifier dans le placard » ; `is_optional` → libellé « (facultatif) », fusionné avec les non-facultatives de même clé (la ligne devient non facultative).
