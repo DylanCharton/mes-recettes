@@ -17,6 +17,8 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL manquant dans .env}
       AUTH_PASSWORD_HASH: ${AUTH_PASSWORD_HASH:?AUTH_PASSWORD_HASH manquant dans .env}
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET manquant dans .env}
+      # Démo publique (/demo, spec § 18.5) : comptes jetables effacés au bout de 24 h.
+      DEMO_ENABLED: ${DEMO_ENABLED:-false}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     volumes:
       # Toute la bibliothèque : app.db (SQLite) + images/. C'est ce volume qu'on sauvegarde.

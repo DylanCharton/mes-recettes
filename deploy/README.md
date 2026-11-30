@@ -102,7 +102,17 @@ sudo docker compose exec -it app node apps/api/dist/users.js reset-password <ema
 
 Changer `SESSION_SECRET` puis `sudo docker compose up -d` déconnecte tous les appareils.
 
-## 5. Comptes (depuis la version multi-comptes, 12/10/2026)
+## 5. Démo publique (depuis le 30/11/2026)
+
+- `https://recettes.tojicode.fr/demo` ouvre un carnet jetable par visiteur, effacé au bout de 24 h
+  (spec § 18.5). `deploy.sh` ajoute `DEMO_ENABLED=true` au `.env` s'il manque ; mettre `false` puis
+  `sudo docker compose up -d` pour couper la démo.
+- Comptes démo en cours : `sudo docker compose exec app node apps/api/dist/users.js list`.
+- La page projet de tojicode.fr affiche la démo dans un cadre. L'application l'autorise
+  (`frame-ancestors`) ; côté tojicode.fr, la CSP du Caddyfile doit contenir
+  `frame-src https://recettes.tojicode.fr`.
+
+## 6. Comptes (depuis la version multi-comptes, 12/10/2026)
 
 - Le compte n° 1 (administrateur) détient la bibliothèque d'avant le multi-comptes. Au premier
   démarrage, il reçoit `ADMIN_EMAIL` et `AUTH_PASSWORD_HASH` ; ces variables sont ensuite ignorées

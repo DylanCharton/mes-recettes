@@ -1,7 +1,7 @@
-import { extractUrl, type ImportPreviewResponse } from '@mes-recettes/shared';
+import { extractUrl, type ImportPreviewResponse, type RecipeSource } from '@mes-recettes/shared';
 import type { AppDeps } from '../app';
 import { findImporter } from '../importers/registry';
-import { AppError } from '../lib/errors';
+import { AppError, demoRestricted } from '../lib/errors';
 import { safeFetch } from '../lib/safeFetch';
 import { findDuplicate } from './recipes';
 
@@ -27,6 +27,7 @@ export async function previewImport(
   { db, logger, fetch }: AppDeps,
   userId: number,
   request: { url?: string; text?: string; force?: boolean },
+  options: { onlySources?: RecipeSource[] } = {},
 ): Promise<ImportPreviewResponse> {
   const raw = extractUrl(request.url ?? '') ?? extractUrl(request.text ?? '');
   if (!raw) throw unsupported();
@@ -40,6 +41,9 @@ export async function previewImport(
 
   const importer = findImporter(url);
   if (!importer) throw unsupported(url);
+  if (options.onlySources && !options.onlySources.includes(importer.source)) {
+    throw demoRestricted('Dans la démo, seuls les liens jow.fr peuvent être importés');
+  }
 
   const { fetchUrl, canonicalUrl, externalId } = importer.identify(url);
   const log = logger.child({ userId, provider: importer.source, externalId });

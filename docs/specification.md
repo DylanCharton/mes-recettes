@@ -1061,6 +1061,26 @@ Objectif : partager l'application avec d'autres personnes, chacune avec **sa pro
 - La déconnexion vide les caches du service worker remplis par le compte (`recipes`, `images`).
 - Login : même message et même durée pour un e-mail inconnu et un mauvais mot de passe (vérification scrypt factice).
 
+### 18.5 Démo publique (30/11/2026)
+
+Objectif : laisser un visiteur (un recruteur, par exemple) manipuler la vraie application sur `recettes.tojicode.fr/demo`, sans compte et sans jamais voir la bibliothèque réelle.
+
+**Comptes jetables.**
+
+- `POST /api/auth/demo` (public) crée un compte `is_demo` sans e-mail ni mot de passe, le remplit avec la bibliothèque d'exemple (`apps/api/src/demo/seed.ts` : 14 recettes, dont deux de la bibliothèque réelle, aucun texte ni photo de Jow) et quelques « Je viens de la faire ! », puis ouvre la session. Les recettes passent par `createRecipe`, comme une saisie normale.
+- Un visiteur déjà en démo qui revient sur `/demo` retrouve son carnet ; un compte réel connecté doit confirmer avant d'être remplacé par la démo.
+- Suppression 24 h après la création (purge au démarrage puis toutes les heures), ou tout de suite à « Quitter la démo ». La cascade efface recettes, tags, frise et courses ; les images qui ne servent plus à aucune recette sont effacées du disque.
+- Le cloisonnement du § 18.4 s'applique tel quel : c'est lui qui garantit l'isolation.
+
+**Garde-fous.**
+
+- Activation explicite (`DEMO_ENABLED=true`), jamais sans authentification.
+- 5 comptes par heure et par adresse IP, 300 comptes actifs au plus (au-delà : 503 `DEMO_FULL`).
+- Refusés en démo (403 `DEMO_RESTRICTED`) : changement de mot de passe, import d'un autre site que Jow, plus de 80 recettes ; invitations déjà réservées aux administrateurs ; 20 photos par heure.
+- Bandeau « Démo » sur toutes les pages, avec un lien vers la page projet de tojicode.fr.
+
+**Affichage dans un cadre.** La page projet de tojicode.fr affiche la démo dans un cadre en forme de téléphone : `frame-ancestors 'self' https://tojicode.fr https://www.tojicode.fr` (CSP), et plus de `X-Frame-Options` côté application (il ne sait pas autoriser une autre origine ; quand `frame-ancestors` est présent, les navigateurs l'ignorent). Les deux sites partagent le domaine `tojicode.fr` : le cookie de session `SameSite=Lax` est envoyé dans le cadre.
+
 ## 19. Stratégie images
 
 | Option | Avantages | Inconvénients |

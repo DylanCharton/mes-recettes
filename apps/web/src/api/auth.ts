@@ -25,16 +25,34 @@ export function useLogin() {
  */
 const ACCOUNT_CACHES = ['recipes', 'images', 'shopping-list'];
 
+async function clearAccountCaches() {
+  if ('caches' in window) await Promise.all(ACCOUNT_CACHES.map((name) => caches.delete(name)));
+}
+
 export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
       await unwrap(await api.auth.logout.$post());
-      if ('caches' in window) await Promise.all(ACCOUNT_CACHES.map((name) => caches.delete(name)));
+      await clearAccountCaches();
     },
     onSuccess: () => {
       queryClient.clear();
       window.location.assign('/login');
+    },
+  });
+}
+
+/** Ouvre un compte de démonstration jetable (spec § 18.5) et remplace la session en cours. */
+export function useStartDemo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await unwrap(await api.auth.demo.$post());
+      await clearAccountCaches();
+    },
+    onSuccess: () => {
+      queryClient.clear();
     },
   });
 }
@@ -98,6 +116,6 @@ export function safeNextPath(next: string | null): string {
 /** Session expirée ou absente : direction la connexion, en gardant la page (et l'import) en cours. */
 export function redirectToLogin() {
   const { pathname, search } = window.location;
-  if (pathname === '/login' || pathname.startsWith('/invite/')) return;
+  if (pathname === '/login' || pathname === '/demo' || pathname.startsWith('/invite/')) return;
   window.location.replace(`/login?next=${encodeURIComponent(pathname + search)}`);
 }

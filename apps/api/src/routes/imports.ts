@@ -10,6 +10,11 @@ export function importRoutes(deps: AppDeps) {
     '/preview',
     rateLimit({ limit: 10, windowMs: 60_000, maxConcurrent: 2 }),
     validate('json', ImportPreviewRequestSchema),
-    async (c) => c.json(await previewImport(deps, c.get('user').id, c.req.valid('json'))),
+    async (c) => {
+      const { id, isDemo } = c.get('user');
+      // Démo : seul Jow est accepté, pour que le serveur ne télécharge pas n'importe quelle page.
+      const options = isDemo ? { onlySources: ['jow' as const] } : {};
+      return c.json(await previewImport(deps, id, c.req.valid('json'), options));
+    },
   );
 }

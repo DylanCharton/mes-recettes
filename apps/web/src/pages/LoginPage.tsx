@@ -1,7 +1,7 @@
 import { Loader2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
-import { safeNextPath, useLogin } from '../api/auth';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { safeNextPath, useLogin, useSession } from '../api/auth';
 import { errorMessage } from '../api/client';
 import { inputClass, primaryButtonClass } from '../components/ui';
 
@@ -11,6 +11,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const login = useLogin();
   const navigate = useNavigate();
+  const demoEnabled = useSession().data?.demoEnabled;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -70,6 +71,14 @@ export function LoginPage() {
           Se connecter
         </button>
       </form>
+      {demoEnabled && (
+        <p className="text-center text-sm text-zinc-600 dark:text-zinc-300">
+          Pas de compte ?{' '}
+          <Link to="/demo" className="font-medium text-accent underline">
+            Essayer la démo
+          </Link>
+        </p>
+      )}
     </main>
   );
 }

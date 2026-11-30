@@ -19,12 +19,20 @@ export function SettingsPage() {
   const install = useInstallPrompt();
   const user = session.data?.user;
   const authEnabled = session.data?.authEnabled;
+  const isDemo = user?.isDemo;
 
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">Réglages</h1>
 
-      {authEnabled && user && (
+      {isDemo && (
+        <p className="text-sm text-zinc-600 dark:text-zinc-300">
+          Vous utilisez un carnet de démonstration : il sera effacé 24 heures après son ouverture,
+          ou dès que vous quittez la démo.
+        </p>
+      )}
+
+      {authEnabled && user && !isDemo && (
         <p className="text-sm text-zinc-600 dark:text-zinc-300">
           Connecté en tant que <strong>{user.name}</strong>
           {user.email && <> ({user.email})</>}
@@ -55,7 +63,7 @@ export function SettingsPage() {
             </Link>
           </li>
         )}
-        {authEnabled && (
+        {authEnabled && !isDemo && (
           <li>
             <Link to="/settings/password" className={row}>
               <KeyRound size={20} aria-hidden />
@@ -81,7 +89,7 @@ export function SettingsPage() {
               className={`${row} text-red-600`}
             >
               <LogOut size={20} aria-hidden />
-              <span className="flex-1">Se déconnecter</span>
+              <span className="flex-1">{isDemo ? 'Quitter la démo' : 'Se déconnecter'}</span>
             </button>
           </li>
         )}

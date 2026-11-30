@@ -15,6 +15,8 @@ export type ErrorCode =
   | 'RATE_LIMITED'
   | 'SOURCE_UNREACHABLE'
   | 'SOURCE_TIMEOUT'
+  | 'DEMO_RESTRICTED'
+  | 'DEMO_FULL'
   | 'INTERNAL_ERROR';
 
 export type ApiErrorBody = {

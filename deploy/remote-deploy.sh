@@ -27,6 +27,8 @@ for key in $(sed -n 's/^\([A-Z_][A-Z0-9_]*\)=.*/\1/p' "$SRC/env.prod.example"); 
   case $key in
     IMAGE) ;;
     SESSION_SECRET) add "$key" "$(head -c 48 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n')" ;;
+    # Démo publique (/demo) : active par défaut, mettre false dans le .env pour la couper.
+    DEMO_ENABLED) add "$key" true ;;
     *)
       [ "$key" = AUTH_PASSWORD_HASH ] && echo "  (pnpm --filter @mes-recettes/api hash-password sur ton poste)"
       printf '%s absent du .env, valeur : ' "$key"

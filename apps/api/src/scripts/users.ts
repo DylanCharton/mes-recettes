@@ -26,6 +26,7 @@ if (command === 'list') {
       email: users.email,
       name: users.name,
       isAdmin: users.isAdmin,
+      isDemo: users.isDemo,
       createdAt: users.createdAt,
       recipes: count(recipes.id),
     })

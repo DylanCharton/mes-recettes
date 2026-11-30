@@ -22,7 +22,7 @@ const noNetwork: FetchFn = async (url) => {
 };
 
 export function createTestContext(
-  options: { fetch?: FetchFn; auth?: AuthConfig; webDist?: string } = {},
+  options: { fetch?: FetchFn; auth?: AuthConfig; webDist?: string; demoEnabled?: boolean } = {},
 ) {
   const imagesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mes-recettes-'));
   tempDirs.push(imagesDir);
@@ -36,6 +36,7 @@ export function createTestContext(
     fetch: options.fetch ?? noNetwork,
     auth: options.auth ?? { enabled: false },
     webDist: options.webDist,
+    demoEnabled: options.demoEnabled,
   });
   // Comme un navigateur sur la même origine : le middleware CSRF exige Origin ou Sec-Fetch-Site.
   const request = (input: string, init: RequestInit = {}) => {

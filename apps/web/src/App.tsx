@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
+import { DemoPage } from './pages/DemoPage';
 import { ImportPage } from './pages/ImportPage';
 import { InvitationsPage } from './pages/InvitationsPage';
 import { InvitePage } from './pages/InvitePage';
@@ -20,6 +21,7 @@ export function App() {
     <Routes>
       <Route path="login" element={<LoginPage />} />
       <Route path="invite/:token" element={<InvitePage />} />
+      <Route path="demo" element={<DemoPage />} />
       <Route element={<Layout />}>
         <Route index element={<Navigate to="/recipes" replace />} />
         <Route path="recipes" element={<RecipesPage />} />

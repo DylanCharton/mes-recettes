@@ -7,10 +7,11 @@ import {
   RecipePatchSchema,
 } from '@mes-recettes/shared';
 import type { AppDeps } from '../app';
-import { AppError, recipeNotFound } from '../lib/errors';
+import { AppError, demoRestricted, recipeNotFound } from '../lib/errors';
 import { importerForSource } from '../importers/registry';
 import { validate } from '../lib/validate';
 import { addCook } from '../services/cooks';
+import { countRecipes, MAX_DEMO_RECIPES } from '../services/demo';
 import { downloadImage } from '../services/imports';
 import {
   createRecipe,
@@ -44,7 +45,10 @@ export function recipeRoutes(deps: AppDeps) {
     })
     .post('/', validate('json', RecipeInputSchema), async (c) => {
       const input = c.req.valid('json');
-      const userId = c.get('user').id;
+      const { id: userId, isDemo } = c.get('user');
+      if (isDemo && countRecipes(db, userId) >= MAX_DEMO_RECIPES) {
+        throw demoRestricted(`La démo est limitée à ${MAX_DEMO_RECIPES} recettes`);
+      }
       assertImageUsable(userId, input.imagePath);
 
       const importer = input.source ? importerForSource(input.source) : undefined;

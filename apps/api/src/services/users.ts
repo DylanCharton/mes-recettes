@@ -20,6 +20,7 @@ const sessionUserColumns = {
   name: users.name,
   email: users.email,
   isAdmin: users.isAdmin,
+  isDemo: users.isDemo,
 };
 
 const now = () => new Date().toISOString();

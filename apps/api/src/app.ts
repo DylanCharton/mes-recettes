@@ -34,13 +34,23 @@ export type AppDeps = {
   publicOrigin?: string;
   /** Front buildé à servir (production). */
   webDist?: string | null;
+  /** Démo publique : création de comptes jetables sur POST /api/auth/demo (spec § 18.5). */
+  demoEnabled?: boolean;
 };
 
-const PUBLIC_API_PATHS = ['/api/health', '/api/auth/me', '/api/auth/login', '/api/auth/logout'];
+const PUBLIC_API_PATHS = [
+  '/api/health',
+  '/api/auth/me',
+  '/api/auth/login',
+  '/api/auth/logout',
+  '/api/auth/demo',
+];
 /** Santé, connexion et invitations reçues ; tout le reste exige une session. */
 const isPublicApiPath = (path: string) =>
   PUBLIC_API_PATHS.includes(path) || path.startsWith('/api/auth/invitations/');
 const JSON_BODY_LIMIT = 1024 * 1024;
+/** Sites autorisés à afficher l'application dans un cadre (page projet de la démo). */
+const FRAME_ANCESTORS = ['https://tojicode.fr', 'https://www.tojicode.fr'];
 
 export function createApp(deps: AppDeps) {
   const { db, logger, images, auth } = deps;
@@ -78,10 +88,12 @@ export function createApp(deps: AppDeps) {
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
-        frameAncestors: ["'none'"],
+        // La démo s'affiche dans un cadre sur la page projet de tojicode.fr (spec § 18.5).
+        frameAncestors: ["'self'", ...FRAME_ANCESTORS],
       },
       referrerPolicy: 'same-origin',
-      xFrameOptions: 'DENY',
+      // X-Frame-Options ne sait pas autoriser une autre origine : frame-ancestors le remplace.
+      xFrameOptions: false,
     }),
   );
 

@@ -25,6 +25,11 @@ export const users = sqliteTable('user', {
   name: text().notNull(),
   passwordHash: text(),
   isAdmin: integer({ mode: 'boolean' }).notNull().default(false),
+  /**
+   * Compte de démonstration jetable (recettes.tojicode.fr/demo) : sans e-mail ni mot de passe,
+   * supprimé avec toutes ses données 24 h après sa création (spec § 18.5).
+   */
+  isDemo: integer({ mode: 'boolean' }).notNull().default(false),
   /** Incrémenté à chaque changement de mot de passe : invalide les autres sessions. */
   sessionVersion: integer().notNull().default(1),
   createdAt: text()

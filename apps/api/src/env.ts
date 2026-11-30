@@ -25,6 +25,11 @@ const EnvSchema = z.object({
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET : 32 caractères minimum').optional(),
   /** Scénario A uniquement (réseau local / Tailscale) : désactive l'authentification. */
   AUTH_DISABLED: booleanFlag,
+  /**
+   * Démo publique (/demo) : chaque visiteur reçoit un compte jetable, supprimé au bout de 24 h
+   * (spec § 18.5). Exige l'authentification.
+   */
+  DEMO_ENABLED: booleanFlag,
   /** Front buildé servi par l'API ; par défaut apps/web/dist s'il existe. */
   WEB_DIST: z.string().optional(),
 });
@@ -37,9 +42,16 @@ export type AuthConfig =
 
 export type Env = Omit<
   z.infer<typeof EnvSchema>,
-  'ADMIN_EMAIL' | 'AUTH_PASSWORD_HASH' | 'SESSION_SECRET' | 'AUTH_DISABLED' | 'WEB_DIST'
+  | 'ADMIN_EMAIL'
+  | 'AUTH_PASSWORD_HASH'
+  | 'SESSION_SECRET'
+  | 'AUTH_DISABLED'
+  | 'WEB_DIST'
+  | 'DEMO_ENABLED'
 > & {
   auth: AuthConfig;
+  /** Démo publique active (jamais sans authentification). */
+  demoEnabled: boolean;
   adminBootstrap: AdminBootstrap | null;
   /** Dossier du front buildé, ou `null` (développement : Vite sert le front). */
   webDist: string | null;
@@ -66,8 +78,15 @@ export function loadEnv(): Env {
   const parsed = EnvSchema.safeParse(process.env);
   if (!parsed.success) fail(z.prettifyError(parsed.error));
 
-  const { ADMIN_EMAIL, AUTH_PASSWORD_HASH, SESSION_SECRET, AUTH_DISABLED, WEB_DIST, ...env } =
-    parsed.data;
+  const {
+    ADMIN_EMAIL,
+    AUTH_PASSWORD_HASH,
+    SESSION_SECRET,
+    AUTH_DISABLED,
+    WEB_DIST,
+    DEMO_ENABLED,
+    ...env
+  } = parsed.data;
   const warnings: string[] = [];
   let auth: AuthConfig;
 
@@ -98,11 +117,15 @@ export function loadEnv(): Env {
   }
 
   const webDist = path.resolve(PROJECT_ROOT, WEB_DIST ?? 'apps/web/dist');
+  if (DEMO_ENABLED && !auth.enabled) {
+    warnings.push('DEMO_ENABLED ignoré : la démo exige l’authentification (comptes séparés).');
+  }
 
   return {
     ...env,
     DATA_DIR: path.resolve(PROJECT_ROOT, env.DATA_DIR),
     auth,
+    demoEnabled: DEMO_ENABLED && auth.enabled,
     adminBootstrap,
     webDist: fs.existsSync(path.join(webDist, 'index.html')) ? webDist : null,
     warnings,

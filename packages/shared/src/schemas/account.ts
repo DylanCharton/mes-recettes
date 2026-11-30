@@ -31,7 +31,14 @@ export const PasswordChangeSchema = z.object({
   newPassword: NewPasswordSchema,
 });
 
-export type SessionUser = { id: number; name: string; email: string | null; isAdmin: boolean };
+export type SessionUser = {
+  id: number;
+  name: string;
+  email: string | null;
+  isAdmin: boolean;
+  /** Compte de démonstration jetable (supprimé 24 h après sa création). */
+  isDemo: boolean;
+};
 
 export type Invitation = { id: number; createdAt: string; expiresAt: string };
 /** Réponse à la création : le jeton n'est montré qu'une fois (seule son empreinte est stockée). */

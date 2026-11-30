@@ -6,6 +6,7 @@ import { loadEnv } from './env';
 import { createImageStore } from './lib/imageStore';
 import { createLogger } from './lib/logger';
 import { MIGRATIONS_DIR } from './paths';
+import { purgeExpiredDemoAccounts } from './services/demo';
 import { bootstrapAdmin, hasLoginableUser } from './services/users';
 
 const env = loadEnv();
@@ -32,7 +33,18 @@ const app = createApp({
   auth: env.auth,
   publicOrigin: env.PUBLIC_URL ? new URL(env.PUBLIC_URL).origin : undefined,
   webDist: env.webDist,
+  demoEnabled: env.demoEnabled,
 });
+
+// Comptes de démonstration expirés : supprimés au démarrage, puis toutes les heures.
+if (env.demoEnabled) {
+  const purge = () =>
+    purgeExpiredDemoAccounts(db, images)
+      .then((n) => n > 0 && logger.info({ deleted: n }, 'demo.purged'))
+      .catch((err: unknown) => logger.error({ err }, 'demo.purge_failed'));
+  void purge();
+  setInterval(purge, 60 * 60 * 1000).unref();
+}
 for (const warning of env.warnings) logger.warn(warning);
 
 serve({ fetch: app.fetch, port: env.PORT }, ({ port }) => {

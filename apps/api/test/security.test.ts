@@ -51,6 +51,7 @@ describe('authentification (CA-F15)', () => {
     expect((await app.request('/api/invitations')).status).toBe(401);
     expect(await (await app.request('/api/auth/me')).json()).toEqual({
       authEnabled: true,
+      demoEnabled: false,
       authenticated: false,
       user: null,
     });
@@ -73,8 +74,9 @@ describe('authentification (CA-F15)', () => {
     expect((await app.request('/api/recipes', session)).status).toBe(200);
     expect(await (await app.request('/api/auth/me', session)).json()).toEqual({
       authEnabled: true,
+      demoEnabled: false,
       authenticated: true,
-      user: { id: 1, name: 'dylan', email: 'moi@example.fr', isAdmin: true },
+      user: { id: 1, name: 'dylan', email: 'moi@example.fr', isAdmin: true, isDemo: false },
     });
   });
 
@@ -123,10 +125,11 @@ describe('durcissement', () => {
     const csp = res.headers.get('content-security-policy') ?? '';
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("script-src 'self'");
-    expect(csp).toContain("frame-ancestors 'none'");
+    // Cadre autorisé seulement depuis tojicode.fr (page projet de la démo).
+    expect(csp).toContain("frame-ancestors 'self' https://tojicode.fr https://www.tojicode.fr");
     expect(csp).toContain('https://static.jow.fr');
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
-    expect(res.headers.get('x-frame-options')).toBe('DENY');
+    expect(res.headers.get('x-frame-options')).toBeNull();
   });
 
   it('refuse un corps JSON de plus de 1 Mo', async () => {
