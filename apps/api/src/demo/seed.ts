@@ -27,7 +27,7 @@ export const DEMO_RECIPES: RecipeInput[] = [
         text: '150 g de riz basmati',
       },
       {
-        text: '0,5 botte de coriandre',
+        text: 'Coriandre fraîche',
       },
       {
         text: 'Sel, poivre',
@@ -256,7 +256,7 @@ export const DEMO_RECIPES: RecipeInput[] = [
         text: '2 c. à café de garam masala',
       },
       {
-        text: '1 cm de gingembre frais',
+        text: '1 c. à café de gingembre râpé',
       },
     ],
     steps: [
@@ -326,7 +326,7 @@ export const DEMO_RECIPES: RecipeInput[] = [
         text: '1 oignon rouge',
       },
       {
-        text: '0,5 botte de menthe',
+        text: 'Menthe fraîche',
       },
       {
         text: '1 citron',
@@ -463,7 +463,7 @@ export const DEMO_RECIPES: RecipeInput[] = [
     totalMinutes: 55,
     ingredients: [
       {
-        text: "400 g d'haricots rouges",
+        text: '400 g de haricots rouges',
       },
       {
         text: '150 g de maïs',
