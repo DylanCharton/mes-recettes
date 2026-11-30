@@ -33,7 +33,10 @@ describe('API /api/shopping-list (CA-F9)', () => {
     const a = await createRecipe(app, 'Curry', ['200 g de carottes', '150 g de riz', 'sel']);
     const b = await createRecipe(app, 'Soupe', ['300 g de carottes', '2 carottes', 'sel'], 4);
 
-    expect((await add(app, { recipeId: a.id, servings: 4 })).status).toBe(201);
+    const added = await add(app, { recipeId: a.id, servings: 4 });
+    expect(added.status).toBe(201);
+    // Le client lit le corps de la réponse : il doit contenir la liste, pas être vide.
+    expect(((await added.json()) as ShoppingList).recipes).toHaveLength(1);
     expect((await add(app, { recipeIds: [b.id] })).status).toBe(201);
 
     const list = await getList(app);

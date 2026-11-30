@@ -21,8 +21,14 @@ export async function unwrap<T>(res: {
   ok: boolean;
   status: number;
   json(): Promise<T>;
+  text(): Promise<string>;
 }): Promise<T> {
-  if (res.ok) return res.status === 204 ? (undefined as T) : res.json();
+  if (res.ok) {
+    // Corps vide (204, ou 201 sans contenu) : rien à décoder.
+    if (res.status === 204) return undefined as T;
+    const text = await res.text();
+    return (text === '' ? undefined : JSON.parse(text)) as T;
+  }
 
   let body: ApiErrorBody | undefined;
   try {

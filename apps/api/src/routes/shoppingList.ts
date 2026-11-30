@@ -30,7 +30,7 @@ const entryNotFound = () =>
   new AppError('NOT_FOUND', 404, 'Cette recette n’est plus dans la liste');
 const itemNotFound = () => new AppError('NOT_FOUND', 404, 'Cet article n’existe plus');
 
-/** Liste de courses (spec § 14.6) ; les modifications renvoient 204, le client recharge la liste. */
+/** Liste de courses (spec § 14.6) ; les modifications renvoient 204 (l'ajout de recettes : 201 + la liste), le client recharge la liste. */
 export function shoppingListRoutes({ db }: AppDeps) {
   return new Hono()
     .get('/', (c) => c.json(getShoppingList(db, c.get('user').id)))
@@ -39,8 +39,9 @@ export function shoppingListRoutes({ db }: AppDeps) {
       return c.body(null, 204);
     })
     .post('/recipes', validate('json', ShoppingListAddRecipesSchema), (c) => {
-      addRecipes(db, c.get('user').id, c.req.valid('json'));
-      return c.body(null, 201);
+      const userId = c.get('user').id;
+      addRecipes(db, userId, c.req.valid('json'));
+      return c.json(getShoppingList(db, userId), 201);
     })
     .patch(
       '/recipes/:id',
